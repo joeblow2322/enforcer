@@ -7,7 +7,7 @@ pub fn print(passed: usize, violations: Vec<ItemsViolation>) -> bool {
         "commons-items",
         passed,
         &format!(
-            "All public types, statics, consts, and traits are in their commons modules ({passed} files checked)"
+            "All public types, statics, and consts are in their commons modules ({passed} files checked)"
         ),
         violations,
         _print_failures,
