@@ -8,33 +8,46 @@ use {
 };
 
 pub fn merge(candidates: Vec<Candidate>, config: &Config) -> Vec<Group> {
-    let mut buckets: HashMap<Block, Vec<Candidate>> = HashMap::new();
-    for candidate in candidates {
-        buckets
-            .entry(candidate.shape.block.clone())
-            .or_default()
-            .push(candidate);
-    }
     let mut groups = Vec::new();
-    for bucket in buckets.into_values() {
-        groups.extend(_bucket_groups(bucket, config));
+    for bucket in _partition(candidates, |c| &c.shape.block) {
+        if bucket.len() >= 2 {
+            groups.extend(_bucket_groups(bucket, config));
+        }
     }
     groups
+}
+
+// not-obvious: keyed by hash, as cloning deep blocks into a map is slow; the full
+// compare within a hash keeps a collision from joining two different blocks
+fn _partition(
+    candidates: Vec<Candidate>,
+    key: fn(&Candidate) -> &Block,
+) -> Vec<Vec<Candidate>> {
+    let mut by_hash: HashMap<u64, Vec<usize>> =
+        HashMap::with_capacity(candidates.len());
+    let mut parts: Vec<Vec<Candidate>> = Vec::new();
+    for candidate in candidates {
+        let same_hash = by_hash.entry(id::hash(key(&candidate))).or_default();
+        match same_hash
+            .iter()
+            .find(|&&i| key(&parts[i][0]) == key(&candidate))
+        {
+            Some(&i) => parts[i].push(candidate),
+            None => {
+                same_hash.push(parts.len());
+                parts.push(vec![candidate]);
+            }
+        }
+    }
+    parts
 }
 
 // not-obvious: a skeleton bucket holds every fragment of that shape, related or
 // not, so it is first split into exactly-equal clusters and those are only
 // merged back together while the merged form stays within the hole budget
 fn _bucket_groups(bucket: Vec<Candidate>, config: &Config) -> Vec<Group> {
-    let mut exact: HashMap<Block, Vec<Candidate>> = HashMap::new();
-    for candidate in bucket {
-        exact
-            .entry(candidate.canonical.clone())
-            .or_default()
-            .push(candidate);
-    }
-    let mut clusters: Vec<Vec<Candidate>> = exact.into_values().collect();
-    clusters.sort_by_key(|cluster| _id(cluster));
+    let mut clusters = _partition(bucket, |c| &c.canonical);
+    clusters.sort_by_cached_key(|cluster| _id(cluster));
     _merged(clusters, config)
         .into_iter()
         .filter_map(|cluster| _group(cluster, config))

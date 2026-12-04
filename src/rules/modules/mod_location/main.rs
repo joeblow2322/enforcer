@@ -28,7 +28,7 @@ fn _check_file(path: &Path) -> Outcome<ItemsViolation> {
 
 fn _mod_decls(path: &Path) -> Vec<String> {
     let mut decls = Vec::new();
-    for item in files::ast_parse(path).items {
+    for item in &files::ast_parse(path).items {
         if let syn::Item::Mod(m) = item {
             decls.push(format!("mod {}", m.ident));
         }

@@ -26,13 +26,13 @@ fn _exports(file: &Path, module: &[String], visited: &mut Visited) -> Vec<Surfac
         return Vec::new();
     }
     let ast = files::ast_parse(file);
-    let mut ret = leaves::of(&ast, file);
-    for (name, child) in children::public(file, &ast) {
+    let mut ret = leaves::of(ast, file);
+    for (name, child) in children::public(file, ast) {
         let mut deeper = module.to_vec();
         deeper.push(name);
         ret.extend(_exports(&child, &deeper, visited));
     }
-    for tree in reexports::trees(&ast) {
+    for tree in reexports::trees(ast) {
         _reexported(tree, file, module, visited, &mut ret);
     }
     ret

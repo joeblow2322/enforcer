@@ -23,7 +23,7 @@ pub fn file(path: &Path) -> bool {
     _declarers(&decl_dir, path)
         .into_iter()
         .find_map(|declarer| _mod_attrs(&declarer, &name).map(|a| (declarer, a)))
-        .is_some_and(|(declarer, a)| attrs(&a) || file(&declarer))
+        .is_some_and(|(declarer, a)| attrs(a) || file(&declarer))
 }
 
 fn _clearly_test(meta: &Meta) -> bool {
@@ -73,12 +73,12 @@ fn _declarers(decl_dir: &Path, path: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-fn _mod_attrs(declarer: &Path, name: &str) -> Option<Vec<Attribute>> {
+fn _mod_attrs(declarer: &Path, name: &str) -> Option<&'static [Attribute]> {
     files::ast_parse(declarer)
         .items
-        .into_iter()
+        .iter()
         .find_map(|item| match item {
-            syn::Item::Mod(m) if m.ident == name => Some(m.attrs),
+            syn::Item::Mod(m) if m.ident == name => Some(m.attrs.as_slice()),
             _ => None,
         })
 }

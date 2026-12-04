@@ -24,11 +24,11 @@ pub fn fix() {
 
 fn _fix_file(file_path: &Path) -> Option<String> {
     let file = files::ast_parse(file_path);
-    let misnamed = names::misnamed(&file);
+    let misnamed = names::misnamed(file);
     if misnamed.free.is_empty() && misnamed.methods.is_empty() {
         return None;
     }
-    _rewrite(file_path, &file, &misnamed)
+    _rewrite(file_path, file, &misnamed)
 }
 
 fn _rewrite(file_path: &Path, file: &syn::File, misnamed: &Misnamed) -> Option<String> {
@@ -37,7 +37,6 @@ fn _rewrite(file_path: &Path, file: &syn::File, misnamed: &Misnamed) -> Option<S
         return None;
     }
     let source = fs::read_to_string(file_path).expect("failed to read file");
-    fs::write(file_path, apply::underscores(&source, &found))
-        .expect("failed to write file");
+    files::write(file_path, apply::underscores(&source, &found));
     Some(format!("{} ({})", path::rel(file_path), renamed.join(", ")))
 }

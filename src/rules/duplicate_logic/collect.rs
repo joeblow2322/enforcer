@@ -21,7 +21,7 @@ pub fn fragments(dir_name: &str, min_stmts: usize) -> Vec<Candidate> {
     for file_path in files::rs(dir_name) {
         let file = files::ast_parse(&file_path);
         walk.path = path::rel(&file_path);
-        walk.visit_file(&file);
+        walk.visit_file(file);
     }
     walk.candidates
 }

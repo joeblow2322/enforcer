@@ -40,9 +40,9 @@ fn _fix(path: &Path, count: usize) -> Option<String> {
 
 fn _disallowed_items(path: &Path) -> Vec<String> {
     let mut items = Vec::new();
-    for item in files::ast_parse(path).items {
+    for item in &files::ast_parse(path).items {
         if !matches!(item, syn::Item::Mod(_) | syn::Item::Use(_)) {
-            items.push(_item_kind(&item));
+            items.push(_item_kind(item));
         }
     }
     items

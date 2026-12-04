@@ -16,7 +16,7 @@ fn _check_file(path: &Path) -> Outcome<ItemsViolation> {
 }
 
 fn _misnamed_fns(path: &Path) -> Vec<String> {
-    let found = names::misnamed(&files::ast_parse(path));
+    let found = names::misnamed(files::ast_parse(path));
     found
         .free
         .iter()

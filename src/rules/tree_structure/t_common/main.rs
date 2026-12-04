@@ -21,7 +21,7 @@ pub fn part() -> PartReport {
 
 fn _check_file(path: &Path, defs: &Defs) -> Outcome<ItemsViolation> {
     let file = files::ast_parse(path);
-    let items = impls::misplaced(&file, path, defs);
+    let items = impls::misplaced(file, path, defs);
     if items.is_empty() {
         Outcome::Passed
     } else {

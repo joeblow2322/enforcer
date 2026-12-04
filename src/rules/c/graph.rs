@@ -5,7 +5,7 @@ use {
 };
 
 pub fn build() -> Vec<FileImports> {
-    let parsed: Vec<(PathBuf, syn::File)> = files::all()
+    let parsed: Vec<(PathBuf, &syn::File)> = files::all()
         .into_iter()
         .map(|file| {
             let ast = files::ast_parse(&file);
@@ -19,7 +19,7 @@ pub fn build() -> Vec<FileImports> {
         .collect()
 }
 
-fn _tables(parsed: &[(PathBuf, syn::File)]) -> ExportTables {
+fn _tables(parsed: &[(PathBuf, &syn::File)]) -> ExportTables {
     parsed
         .iter()
         .filter_map(|(file, ast)| {

@@ -5,8 +5,8 @@ use {
 
 pub fn of(path: &Path) -> Vec<String> {
     let mut issues = Vec::new();
-    for item in files::ast_parse(path).items {
-        if let syn::Item::Use(u) = &item
+    for item in &files::ast_parse(path).items {
+        if let syn::Item::Use(u) = item
             && ast::is_public(&u.vis)
         {
             issues.push(format!("public use of {}", _exposed(&u.tree)));

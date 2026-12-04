@@ -1,6 +1,6 @@
 use {
     super::{insert, leaf, remove, render, t::Removal},
-    crate::rules::c::{path, suggestions},
+    crate::rules::c::{files, path, suggestions},
     std::{collections::HashMap, fs, ops::Range, path::Path},
     syn::spanned::Spanned,
 };
@@ -22,7 +22,7 @@ pub fn file(
     if edits.is_empty() {
         return None;
     }
-    fs::write(path, _applied(source, edits)).expect("failed to write file");
+    files::write(path, _applied(source, edits));
     Some(format!(
         "{} ({})",
         path::rel(path),

@@ -17,7 +17,7 @@ pub fn report() {
 }
 
 fn _scores(file_path: &Path) -> Vec<usize> {
-    measure::functions(&files::ast_parse(file_path))
+    measure::functions(files::ast_parse(file_path))
         .into_iter()
         .map(|function| function.score)
         .collect()

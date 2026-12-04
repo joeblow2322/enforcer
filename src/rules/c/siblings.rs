@@ -14,7 +14,7 @@ pub fn of(folder: &Path, index: &[FileImports]) -> Vec<ChildLinks> {
         return Vec::new();
     };
     let ast = files::ast_parse(folder);
-    let exports = exports::table(folder, &ast);
+    let exports = exports::table(folder, ast);
     let reexported: Vec<Vec<String>> =
         exports.named.into_values().chain(exports.globs).collect();
     let names: Vec<String> = ast

@@ -63,7 +63,7 @@ fn _found(path: &Path, config: &Config) -> Vec<Found> {
         return Vec::new();
     }
     let mut found = Vec::new();
-    for use_path in use_paths::production(&files::ast_parse(path)) {
+    for use_path in use_paths::production(files::ast_parse(path)) {
         if _is_ignored_macro(&use_path, config) {
             continue;
         }

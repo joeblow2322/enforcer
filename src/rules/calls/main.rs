@@ -12,5 +12,5 @@ pub fn run() -> bool {
 }
 
 fn _check_file(path: &Path) -> Outcome<ItemsViolation> {
-    outcome::of_items(path, find::violations(&files::ast_parse(path)))
+    outcome::of_items(path, find::violations(files::ast_parse(path)))
 }

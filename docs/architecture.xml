@@ -49,7 +49,12 @@
     - `t::Outcome&lt;V&gt;` — `Skipped | Passed | Failed(V)`; the return type of a per-file
     rule. `t::ItemsViolation { path: String, items: Vec&lt;String&gt; }` is the common
     violation payload (used by type/static/trait-location, etc.).
-    - `c::files` — `rs(dir_name) -&gt; Vec&lt;PathBuf&gt;` (glob), `parse(path) -&gt; syn::File`.
+    - `c::files` — `rs(dir_name) -&gt; Vec&lt;PathBuf&gt;` (glob), `all()`,
+    `ast_parse(path) -&gt; &amp;'static syn::File`, `write(path, contents)`, `lines(path)`.
+    `ast_parse` parses each file once per process and hands every later caller the same
+    AST (a thread-local cache; the enforcer is single-threaded). A fix must write files
+    through `files::write`, which drops the file's cached AST so the next `ast_parse`
+    sees the new contents.
     - `c::path` — `rel(path)` (root-relative display string), `under_dir(path, name)`
     (any path component equals `name`), `common_file_kind(path)` (`Some("c"|"cnst"|"s"|"t"
     |"ext_traits")` when the file stem is a common name), `parent_name`,

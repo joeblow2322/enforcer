@@ -22,8 +22,8 @@ pub fn find() -> Defs {
 
 fn _add_file(file_path: &Path, defs: &mut Defs) {
     let module = path::module(file_path).unwrap_or_default();
-    for item in files::ast_parse(file_path).items {
-        if let Some((name, is_public, is_trait)) = _def(&item) {
+    for item in &files::ast_parse(file_path).items {
+        if let Some((name, is_public, is_trait)) = _def(item) {
             let map = if is_trait {
                 &mut defs.traits
             } else {

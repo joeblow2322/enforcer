@@ -25,7 +25,7 @@ fn _check_file(
 ) -> Outcome<ItemsViolation> {
     let rel = path::rel(path);
     let file = files::ast_parse(path);
-    let mut items = home::misplaced(path, &file);
+    let mut items = home::misplaced(path, file);
     items.extend(disallowed.get(&rel).cloned().unwrap_or_default());
     if items.is_empty() {
         Outcome::Passed
