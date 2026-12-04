@@ -25,6 +25,18 @@ fn _usage() {
     println!("available rules: {}", Command::available());
     println!("{}", "--fix: apply the available automated fixes".bold());
     println!("{}", "--report: print the available reports".bold());
+    println!(
+        "{}",
+        "--workspace: check every crate in the workspace".bold()
+    );
+    println!(
+        "{}",
+        "-p, --package <crate>: check this crate (repeatable)".bold()
+    );
+    println!(
+        "{}",
+        "--no-cache: check even a crate unchanged since its last pass".bold()
+    );
 }
 
 fn _help(command: Command) {

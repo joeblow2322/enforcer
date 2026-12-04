@@ -31,6 +31,26 @@ cargo enforcer file-sizes cognitive-complexity
 
 The process exits `1` when any rule fails and `2` on a bad invocation
 
+## Workspaces
+
+Run from a virtual workspace's root, enforcer checks every member crate, each against its own `enforcer.toml`, several at a time:
+
+```sh
+cargo enforcer all
+```
+
+From anywhere in a workspace, `--workspace` checks every member and `-p <crate>` (repeatable) checks the named ones:
+
+```sh
+cargo enforcer all -p engine -p server
+```
+
+Each crate prints one line when it passes, or its full report when it fails, and a summary line ends the run.
+
+## Cache
+
+When a crate passes, enforcer remembers it, in `enforcer/` under the target folder. The next check of that crate passes at once if nothing it reads has changed: its `src/` and `tests/`, its `enforcer.toml`, the rules asked for and the enforcer binary itself. Failures are never cached, and `--fix`, `--report` and `debug = true` don't use it. Add `--no-cache` to check anyway.
+
 ## Opinions
 
 Some of the rules are opinionated, and deliberately so. They encode one particular way of laying out a crate. They might work well for a new project where you can run `enforcer` after each change, but adopting `enforcer` wholesale on an existing codebase will produce a lot of violations. Enabling just a set of the rules (like file-sizes, cognitive-complexity) would be more reasonable in that case.

@@ -1,6 +1,6 @@
 use {
     super::{
-        rules,
+        cache, rules,
         s::FILE_CONFIG,
         t::{Command, Mode},
     },
@@ -18,7 +18,7 @@ pub fn rules(commands: &[Command], mode: Mode) -> bool {
 
 pub fn rule(command: Command) -> bool {
     let ret = match command {
-        Command::All => _all(),
+        Command::All => _each(&_others()),
         Command::TreeStructure => rules::tree_structure::run(),
         Command::FileSizes => rules::file_sizes::run(),
         Command::Modules => rules::modules::run(),
@@ -37,11 +37,18 @@ pub fn rule(command: Command) -> bool {
 }
 
 fn _check(commands: &[Command]) -> bool {
-    let any_failed = _each(commands);
+    let Some(any_failed) = cache::unless_unchanged(commands, _each) else {
+        _success(" (unchanged since the last pass)");
+        return false;
+    };
     if !any_failed && !FILE_CONFIG.debug {
-        println!("{} All rules passed", "[Success]".green().bold());
+        _success("");
     }
     any_failed
+}
+
+fn _success(note: &str) {
+    println!("{} All rules passed{note}", "[Success]".green().bold());
 }
 
 fn _for_each(commands: &[Command], action: fn(Command)) -> bool {
@@ -72,10 +79,6 @@ fn _report(command: Command) {
         Command::Comments => rules::comments::report(),
         _ => {}
     }
-}
-
-fn _all() -> bool {
-    _each(&_others())
 }
 
 fn _others() -> Vec<Command> {

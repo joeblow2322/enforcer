@@ -1,26 +1,32 @@
 use {
     enforcer::{
-        help, run, sources,
+        cache, help, run, sources,
         t::{Command, Mode},
+        workspace,
     },
-    std::{path::Path, process, str::FromStr},
+    std::{process, str::FromStr},
 };
 
 fn main() {
     let mut args = _args();
-    if _asks_for_help(&args) {
+    if args.iter().any(|a| _is_help(a)) {
         _exit_help(&args);
     }
     let mode = _mode(&mut args);
+    let cached = !_take_flag(&mut args, "--no-cache");
+    if !cached {
+        cache::disable();
+    }
+    let picked = workspace::selection(&mut args).unwrap_or_else(|e| _exit_unusable(&e));
     if args.is_empty() {
-        eprintln!("enforcer: no rule specified");
-        eprintln!("usage: cargo enforcer <rule> [<rule>...] [--fix|--report]");
-        _exit_unusable();
+        _exit_unusable("no rule specified");
     }
-    if let Some(root) = sources::missing_at() {
-        _exit_no_sources(root);
+    let commands = _commands(&args);
+    if let Some(packages) = picked {
+        process::exit(workspace::run(&packages, &args, mode, cached));
     }
-    if run::rules(&_commands(&args), mode) {
+    sources::require();
+    if run::rules(&commands, mode) {
         process::exit(1);
     }
 }
@@ -48,42 +54,27 @@ fn _commands(args: &[String]) -> Vec<Command> {
     for name in args {
         match Command::from_str(name) {
             Ok(command) => commands.push(command),
-            Err(_) => {
-                eprintln!("enforcer: unknown rule '{name}'");
-                _exit_unusable();
-            }
+            Err(_) => _exit_unusable(&format!("unknown rule '{name}'")),
         }
     }
     commands
 }
 
-fn _asks_for_help(args: &[String]) -> bool {
-    args.iter()
-        .any(|a| matches!(a.as_str(), "help" | "--help" | "-h"))
+fn _is_help(arg: &str) -> bool {
+    matches!(arg, "help" | "--help" | "-h")
 }
 
 fn _exit_help(args: &[String]) -> ! {
-    let rules: Vec<String> = args
-        .iter()
-        .filter(|a| !matches!(a.as_str(), "help" | "--help" | "-h"))
-        .cloned()
-        .collect();
+    let rules: Vec<String> = args.iter().filter(|a| !_is_help(a)).cloned().collect();
     let ok = help::print(&rules);
     process::exit(if ok { 0 } else { 2 })
 }
 
-// not-obvious: a Cargo workspace's root manifest usually has no src/ of its own, so
-// run from there every rule would check nothing and pass
-fn _exit_no_sources(root: &Path) -> ! {
+fn _exit_unusable(problem: &str) -> ! {
+    eprintln!("enforcer: {problem}");
     eprintln!(
-        "enforcer: {} has a Cargo.toml but no src/ or tests/ folder to check",
-        root.display()
+        "usage: cargo enforcer <rule>... [--fix|--report] [--workspace|-p <crate>] [--no-cache]"
     );
-    eprintln!("in a Cargo workspace, run it from a member crate's folder");
-    process::exit(2)
-}
-
-fn _exit_unusable() -> ! {
     eprintln!("available rules: {}", Command::available());
     process::exit(2)
 }

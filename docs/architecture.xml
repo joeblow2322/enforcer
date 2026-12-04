@@ -69,6 +69,25 @@
     invisible to every rule. It is applied in `c::path::ignored`, which `c::files::rs`
     and the common-module directory walk both filter on.
   </enforcer.toml>
+  <workspaces>
+    `src/workspace/` handles Cargo workspaces. `workspace::selection` strips `-p`,
+    `--package` and `--workspace` from the arguments and decides whether to check a
+    workspace: with either flag, or when the crate folder's `Cargo.toml` is a virtual
+    workspace root. `workspace::run` then reads the members from `cargo metadata`
+    (`c::cargo::metadata`) and runs enforcer again as a child process in each member's
+    folder, several at a time, printing each crate's result in member order and a
+    summary. Children get `ENFORCER_MEMBER=1`, which forces single-crate mode, so a
+    child never dispatches again.
+  </workspaces>
+  <cache>
+    `src/cache/` skips a check run whose crate is unchanged since its last pass.
+    `run::_check` calls `cache::unless_unchanged`, which hashes the enforcer binary's
+    identity, the rules asked for, `enforcer.toml` and every entry under `src/` and
+    `tests/`. A key equal to the stored one is a hit, and no rule runs. Keys live in
+    `enforcer/` under cargo's target folder, one file per crate. Only Check mode with
+    `debug` off uses it; `--no-cache` calls `cache::disable`. The cache is per crate,
+    not per file, since several rules look across the whole crate.
+  </cache>
   <std-out>
     With `debug = true` in enforcer.toml, every rule prints a full report: nice color schemes following the pattern already laid out, a message of the "all passed" sort if all pass, and if failures the details, so the user knows where the failures happened and can click links, if possible, to go fix. The number of passes and failures is printed in all cases, like it is for the existing rules.
 
