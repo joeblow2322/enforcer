@@ -1,9 +1,9 @@
 use {
     enforcer::{
-        help, run,
+        help, run, sources,
         t::{Command, Mode},
     },
-    std::{process, str::FromStr},
+    std::{path::Path, process, str::FromStr},
 };
 
 fn main() {
@@ -16,6 +16,9 @@ fn main() {
         eprintln!("enforcer: no rule specified");
         eprintln!("usage: cargo enforcer <rule> [<rule>...] [--fix|--report]");
         _exit_unusable();
+    }
+    if let Some(root) = sources::missing_at() {
+        _exit_no_sources(root);
     }
     if run::rules(&_commands(&args), mode) {
         process::exit(1);
@@ -67,6 +70,17 @@ fn _exit_help(args: &[String]) -> ! {
         .collect();
     let ok = help::print(&rules);
     process::exit(if ok { 0 } else { 2 })
+}
+
+// not-obvious: a Cargo workspace's root manifest usually has no src/ of its own, so
+// run from there every rule would check nothing and pass
+fn _exit_no_sources(root: &Path) -> ! {
+    eprintln!(
+        "enforcer: {} has a Cargo.toml but no src/ or tests/ folder to check",
+        root.display()
+    );
+    eprintln!("in a Cargo workspace, run it from a member crate's folder");
+    process::exit(2)
 }
 
 fn _exit_unusable() -> ! {
